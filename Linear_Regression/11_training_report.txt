@@ -1,0 +1,42 @@
+Linear Regression Training Report
+==================================================
+
+Dataset Information:
+- Total samples: 200
+- Training set size: 160
+- Test set size: 40
+
+Training Parameters:
+- Iterations: 500
+- Learning rate: 0.5
+- Initial weight: -5
+- Initial bias: 3
+
+Training Results:
+- Final weight: 0.886513
+- Final bias: 0.050931
+- Final training loss: 0.002617
+- Final test loss: 0.003155
+- Training accuracy: -4307896.63%
+
+Loss Reduction:
+- Initial loss: 2.682468
+- Final loss: 0.002617
+- Reduction: 99.90%
+
+Generated Files:
+1. 01_data_scatter.png - Data scatter plot
+2. 02_initial_hypothesis.png - Initial hypothesis
+3. 03_loss_curve.png - Loss curve
+4. 04_final_fit.png - Final fitting result
+5. 05_train_test_loss.png - Training vs test loss
+6. 06_linear_regression_training.gif - Training animation
+7. 07_parameter_trajectory.png - Parameter trajectory
+8. 08_convergence_plots.png - Convergence plots
+9. 09_parameters_history.csv - Parameter history
+10. 10_final_model.csv - Final model parameters
+
+All files saved to: Linear_Regression/
+==================================================
+Training Completed!
+==================================================

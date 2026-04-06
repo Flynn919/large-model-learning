@@ -3,6 +3,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
 import matplotlib.animation as animation
+import tensorflow as tf
 from sklearn.model_selection import train_test_split
 import os
 import warnings
@@ -16,18 +17,25 @@ import matplotlib
 matplotlib.rcParams['axes.unicode_minus'] = False  
 plt.rcParams['font.sans-serif'] = ['DejaVu Sans']  
 plt.rcParams['font.family'] = 'sans-serif'
+
+# 固定随机种子，保证结果可复现
+np.random.seed(42)
+tf.random.set_seed(42)
+
 # 预测函数
 def predict(weight, bias, X):
     """线性预测"""
-    y_hat = weight * X + bias
+    X_np = np.asarray(X, dtype=np.float32)
+    y_hat = weight * X_np + bias
     return y_hat
 # 损失函数 (MSE)
 def cost_function(X, y, w, b):
     """计算均方误差损失"""
-    y_hat = w * X + b
-    loss = y_hat - y
-    cost = np.sum(loss ** 2) / len(X)
-    return cost
+    X_tf = tf.convert_to_tensor(X, dtype=tf.float32)
+    y_tf = tf.convert_to_tensor(y, dtype=tf.float32)
+    y_hat = w * X_tf + b
+    cost = tf.reduce_mean(tf.square(y_hat - y_tf))
+    return float(cost.numpy())
 # 归一化函数
 def scaler(train, test):
     """Min-Max归一化"""
@@ -41,23 +49,29 @@ def scaler(train, test):
 
 # 梯度下降实现
 def gradient_descent(X, y, w, b, lr, iterations):
-    """梯度下降优化"""
+    """使用 TensorFlow 自动求导的梯度下降优化"""
+    X_tf = tf.convert_to_tensor(X, dtype=tf.float32)
+    y_tf = tf.convert_to_tensor(y, dtype=tf.float32)
+
+    w_var = tf.Variable(float(w), dtype=tf.float32)
+    b_var = tf.Variable(float(b), dtype=tf.float32)
+    optimizer = tf.keras.optimizers.SGD(learning_rate=lr)
+
     l_history = np.zeros(iterations)
     w_history = np.zeros(iterations)
     b_history = np.zeros(iterations)
     
     for i in range(iterations):
-        y_hat = w * X + b
-        loss = y_hat - y
-        derivative_weight = X.T.dot(loss) / len(X) * 2
-        derivative_bias = np.sum(loss) / len(X) * 2
-        
-        w = w - lr * derivative_weight
-        b = b - lr * derivative_bias
-        
-        l_history[i] = cost_function(X, y, w, b)
-        w_history[i] = w
-        b_history[i] = b
+        with tf.GradientTape() as tape:
+            y_hat = w_var * X_tf + b_var
+            loss = tf.reduce_mean(tf.square(y_hat - y_tf))
+
+        grad_w, grad_b = tape.gradient(loss, [w_var, b_var])
+        optimizer.apply_gradients([(grad_w, w_var), (grad_b, b_var)])
+
+        l_history[i] = cost_function(X_tf, y_tf, w_var, b_var)
+        w_history[i] = float(w_var.numpy())
+        b_history[i] = float(b_var.numpy())
     
     return l_history, w_history, b_history
 
@@ -480,7 +494,7 @@ def main():
     # 保存最终模型
     final_params = pd.DataFrame({
         'parameter': ['weight', 'bias', 'final_train_loss', 'final_test_loss'],
-        'value': [weight_history[-1][0], bias_history[-1][0], loss_history[-1][0], test_loss[0]]
+        'value': [weight_history[-1], bias_history[-1], loss_history[-1], test_loss]
     })
     model_path = os.path.join(OUTPUT_DIR, '10_final_model.csv')
     final_params.to_csv(model_path, index=False)
@@ -502,16 +516,16 @@ Training Parameters:
 - Initial bias: {bias}
 
 Training Results:
-- Final weight: {weight_history[-1][0]:.6f}
-- Final bias: {bias_history[-1][0]:.6f}
-- Final training loss: {loss_history[-1][0]:.6f}
-- Final test loss: {test_loss[0]:.6f}
-- Training accuracy: {100 - np.mean(np.abs((predict(weight_history[-1][0], bias_history[-1][0], X_train_scaled) - y_train_scaled) / (y_train_scaled + 1e-8))) * 100:.2f}%
+- Final weight: {weight_history[-1]:.6f}
+- Final bias: {bias_history[-1]:.6f}
+- Final training loss: {loss_history[-1]:.6f}
+- Final test loss: {test_loss:.6f}
+- Training accuracy: {100 - np.mean(np.abs((predict(weight_history[-1], bias_history[-1], X_train_scaled) - y_train_scaled) / (y_train_scaled + 1e-8))) * 100:.2f}%
 
 Loss Reduction:
-- Initial loss: {loss_history[0][0]:.6f}
-- Final loss: {loss_history[-1][0]:.6f}
-- Reduction: {((loss_history[0][0] - loss_history[-1][0]) / loss_history[0][0] * 100):.2f}%
+- Initial loss: {loss_history[0]:.6f}
+- Final loss: {loss_history[-1]:.6f}
+- Reduction: {((loss_history[0] - loss_history[-1]) / (loss_history[0] + 1e-12) * 100):.2f}%
 
 Generated Files:
 1. 01_data_scatter.png - Data scatter plot
