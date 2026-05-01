@@ -3,12 +3,12 @@ import torch.nn as nn
 from torchvision import transforms
 from torchvision.datasets import FashionMNIST
 import torch.utils.data as Data
-from model import GoogLeNet,Inception
+from model import VggNet
 # 测试数据集加载函数
 def test_val_data_process():
     test_data = FashionMNIST(root='./data',
                  train=False, download=True,
-                 transform=transforms.Compose([transforms.Resize(size=224),transforms.ToTensor()]))
+                 transform=transforms.Compose([transforms.Resize(size=227),transforms.ToTensor()]))
     test_dataloader = Data.DataLoader(dataset=test_data, 
                     batch_size=10, 
                     shuffle=True,
@@ -34,7 +34,7 @@ def test_model_process(model,test_dataloader):
     return accuracy 
             
 if __name__ == '__main__':
-    model = GoogLeNet(Inception)    
+    model = VggNet()
     model.load_state_dict(torch.load('./best_model/best_model.pth', weights_only=True))
     test_dataloader = test_val_data_process()
     #accuracy = test_model_process(model,test_dataloader)

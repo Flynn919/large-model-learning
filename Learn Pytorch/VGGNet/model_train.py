@@ -4,7 +4,7 @@ import numpy as np
 from torchvision import transforms
 import torch.utils.data as Data
 import matplotlib.pyplot as plt
-from model import GoogLeNet,Inception
+from model import VggNet
 from torchsummary import summary
 import torch
 import torch.nn as nn
@@ -16,10 +16,10 @@ from tqdm import tqdm
 def train_val_data_process():
     train_data = FashionMNIST(root='./data',
                     train=True, download=True,
-                    transform=transforms.Compose([transforms.Resize(size=224),transforms.ToTensor()]))
+                    transform=transforms.Compose([transforms.Resize(size=227),transforms.ToTensor()]))
     train_data,val_data =Data.random_split(train_data, [round(0.8*len(train_data)),round(0.2*len(train_data))])
-    train_loader = Data.DataLoader(dataset=train_data, batch_size=32, shuffle=True,num_workers=2)
-    val_loader = Data.DataLoader(dataset=val_data, batch_size=32, shuffle=False,num_workers=2)
+    train_loader = Data.DataLoader(dataset=train_data, batch_size=24, shuffle=True,num_workers=2)
+    val_loader = Data.DataLoader(dataset=val_data, batch_size=24, shuffle=False,num_workers=2)
     return train_loader,val_loader  
 #训练模型
 def train_model_process(model,train_loader,val_loader,num_epochs):
@@ -141,9 +141,9 @@ def matplot_acc_loss(train_process):
     plt.show()
     
 if __name__=="__main__":    
-    GoogLeNet=GoogLeNet(Inception)
+    VggNet=VggNet()
     train_dataloader,val_dataloader=train_val_data_process()
-    train_process=train_model_process(GoogLeNet,train_dataloader,val_dataloader,4)
+    train_process=train_model_process(VggNet,train_dataloader,val_dataloader,4)
     matplot_acc_loss(train_process)
 
 
